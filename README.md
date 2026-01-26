@@ -28,9 +28,12 @@
    ```
 4. Run the server:
    ```bash
-   uvicorn app.main:app --reload
+   python -m uvicorn app.main:app --reload
+
    ```
 
 ## API Documentation
 - Swagger UI: http://localhost:8000/docs
 - ReDoc: http://localhost:8000/redoc
+
+run the Script and Server 
