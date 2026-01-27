@@ -235,3 +235,4 @@ def delete_appointment(appointment_id: int, db: Session = Depends(get_db)):
     db.delete(appointment)
     db.commit()
     return {"message": "Appointment deleted successfully"}
+
