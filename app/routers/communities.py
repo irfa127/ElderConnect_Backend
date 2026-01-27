@@ -7,7 +7,7 @@ from typing import List
 
 router = APIRouter(prefix="/communities", tags=["Communities"])
 
-
+# CREATE Community
 @router.post("/", response_model=CommunityResponse)
 def create_community(community: CommunityCreate, db: Session = Depends(get_db)):
     new_community = Community(**community.dict())
@@ -16,19 +16,19 @@ def create_community(community: CommunityCreate, db: Session = Depends(get_db)):
     db.refresh(new_community)
     return new_community
 
-
+# GET ALL Communities
 @router.get("/", response_model=List[CommunityResponse])
 def get_communities(db: Session = Depends(get_db)):
     communities = db.query(Community).all()
     return communities
 
-
+# GET Communities by Manager
 @router.get("/manager/{manager_id}", response_model=List[CommunityResponse])
 def get_manager_communities(manager_id: int, db: Session = Depends(get_db)):
     communities = db.query(Community).filter(Community.manager_id == manager_id).all()
     return communities
 
-
+# GET Single Community
 @router.get("/{community_id}", response_model=CommunityResponse)
 def get_community(community_id: int, db: Session = Depends(get_db)):
     community = db.query(Community).filter(Community.id == community_id).first()
@@ -36,7 +36,7 @@ def get_community(community_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Community not found")
     return community
 
-
+# UPDATE Community
 @router.put("/{community_id}", response_model=CommunityResponse)
 def update_community(
     community_id: int, community_update: CommunityUpdate, db: Session = Depends(get_db)

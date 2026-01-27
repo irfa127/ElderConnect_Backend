@@ -54,12 +54,14 @@ def login(user: UserLogin, db: Session = Depends(get_db)):
 
     if not verify_password(user.password, db_user.hashed_password):
         raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    # token create 
 
     access_token = create_access_token(subject=db_user.email)
 
     return {"access_token": access_token, "token_type": "bearer", "user": db_user}
 
-
+# Server token verify pannum
 @router.get("/me", response_model=UserResponse)
 def get_current_user(
     token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)

@@ -9,7 +9,7 @@ from sqlalchemy import func
 
 router = APIRouter(prefix="/reviews", tags=["reviews"])
 
-
+# CREATE REVIEW
 @router.post("/", response_model=ReviewOut)
 def create_review(review: ReviewCreate, db: Session = Depends(get_db)):
 
@@ -22,7 +22,7 @@ def create_review(review: ReviewCreate, db: Session = Depends(get_db)):
     if appointment.status != AppointmentStatus.COMPLETED:
 
         pass
-
+# Duplicate review prevent
     existing_review = (
         db.query(Review).filter(Review.appointment_id == review.appointment_id).first()
     )
@@ -44,7 +44,8 @@ def create_review(review: ReviewCreate, db: Session = Depends(get_db)):
 
     stats = (
         db.query(
-            func.avg(Review.rating).label("average"),
+            func.avg(Review.rating).label("average"), 
+            # label is used for aliases
             func.count(Review.id).label("count"),
         )
         .filter(Review.nurse_id == appointment.nurse_id)

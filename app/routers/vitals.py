@@ -7,7 +7,7 @@ from ..schemas.vital import VitalCreate, VitalResponse
 from typing import List
 
 router = APIRouter(prefix="/vitals", tags=["Vitals"])
-
+# CREATE Vital
 @router.post("/", response_model=VitalResponse)
 def create_vital(vital: VitalCreate, db: Session = Depends(get_db)):
     new_vital = Vitals(**vital.dict())
@@ -15,17 +15,17 @@ def create_vital(vital: VitalCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(new_vital)
     return new_vital
-
+# GET ALL Vitals
 @router.get("/", response_model=List[VitalResponse])
 def get_vitals(db: Session = Depends(get_db)):
     vitals = db.query(Vitals).all()
     return vitals
-
+# GET Patient Vitals
 @router.get("/patient/{patient_id}", response_model=List[VitalResponse])
 def get_patient_vitals(patient_id: int, db: Session = Depends(get_db)):
     vitals = db.query(Vitals).filter(Vitals.patient_id == patient_id).order_by(Vitals.created_at.desc()).all()
     return vitals
-
+# GET Single Vital
 @router.get("/{vital_id}", response_model=VitalResponse)
 def get_vital(vital_id: int, db: Session = Depends(get_db)):
     vital = db.query(Vitals).filter(Vitals.id == vital_id).first()
