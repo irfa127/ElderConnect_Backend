@@ -1,6 +1,17 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from .database.database import engine, Base
+from .models import user, appointment, vital, community, inquiry, review
+import logging
+import traceback
 
+# Setup logging
+logging.basicConfig(level=logging.ERROR)
+logger = logging.getLogger(__name__)
+
+# Create tables
+Base.metadata.create_all(bind=engine)
 
 from .routers import (
     auth,
@@ -12,7 +23,16 @@ from .routers import (
     reviews,
 )
 
-app = FastAPI(title="ElderConnect API")
+app = FastAPI(title="ElderConnect API", debug=True)
+
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    logger.error(f"Global exception: {exc}\n{traceback.format_exc()}")
+    return JSONResponse(
+        status_code=500,
+        content={"message": "Internal Server Error", "detail": str(exc), "trace": traceback.format_exc()},
+    )
 
 app.add_middleware(
     CORSMiddleware,
