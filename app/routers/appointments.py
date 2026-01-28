@@ -14,6 +14,7 @@ from typing import List
 
 router = APIRouter(prefix="/appointments", tags=["Appointments"])
 
+
 # book-appointment.html patient_dashboard.html (Book button click)
 @router.post("/", response_model=AppointmentResponse)
 def create_appointment(appointment: AppointmentCreate, db: Session = Depends(get_db)):
@@ -52,6 +53,7 @@ def create_appointment(appointment: AppointmentCreate, db: Session = Depends(get
             )
         raise HTTPException(status_code=500, detail=f"Internal Server Error: {str(e)}")
 
+
 # nurse ku get apoinment
 @router.get("/")
 def get_appointments(db: Session = Depends(get_db)):
@@ -81,6 +83,7 @@ def get_appointments(db: Session = Depends(get_db)):
         raise HTTPException(
             status_code=500, detail=f"Error fetching appointments: {str(e)}"
         )
+
 
 # My Appointments
 @router.get("/patient/{patient_id}")
@@ -127,6 +130,7 @@ def get_patient_appointments(patient_id: int, db: Session = Depends(get_db)):
             status_code=500, detail=f"Error fetching patient appointments: {str(e)}"
         )
 
+
 # Nurse Dashboard
 @router.get("/nurse/{nurse_id}")
 def get_nurse_appointments(nurse_id: int, db: Session = Depends(get_db)):
@@ -171,6 +175,7 @@ def get_nurse_appointments(nurse_id: int, db: Session = Depends(get_db)):
             status_code=500, detail=f"Error fetching nurse appointments: {str(e)}"
         )
 
+
 # Appointment Detail
 @router.get("/{appointment_id}", response_model=AppointmentResponse)
 def get_appointment(appointment_id: int, db: Session = Depends(get_db)):
@@ -179,7 +184,8 @@ def get_appointment(appointment_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Appointment not found")
     return appointment
 
-# Update Status nurse and 
+
+# Update Status nurse and
 @router.put("/{appointment_id}", response_model=AppointmentResponse)
 def update_appointment(
     appointment_id: int,
@@ -225,6 +231,7 @@ def update_appointment(
     db.refresh(appointment)
     return appointment
 
+
 # Cancel
 @router.delete("/{appointment_id}")
 def delete_appointment(appointment_id: int, db: Session = Depends(get_db)):
@@ -235,4 +242,3 @@ def delete_appointment(appointment_id: int, db: Session = Depends(get_db)):
     db.delete(appointment)
     db.commit()
     return {"message": "Appointment deleted successfully"}
-
