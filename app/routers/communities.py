@@ -3,13 +3,16 @@ from sqlalchemy.orm import Session
 from ..dependencies import get_db
 from ..models.community import Community
 from ..schemas.community import CommunityCreate, CommunityUpdate, CommunityResponse
+
 from typing import List
+from ..models.user import User
+from .auth import get_current_user
 
 router = APIRouter(prefix="/communities", tags=["Communities"])
 
 # CREATE Community
 @router.post("/", response_model=CommunityResponse)
-def create_community(community: CommunityCreate, db: Session = Depends(get_db)):
+def create_community(community: CommunityCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     new_community = Community(**community.dict())
     db.add(new_community)
     db.commit()
@@ -18,19 +21,19 @@ def create_community(community: CommunityCreate, db: Session = Depends(get_db)):
 
 # GET ALL Communities
 @router.get("/", response_model=List[CommunityResponse])
-def get_communities(db: Session = Depends(get_db)):
+def get_communities(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     communities = db.query(Community).all()
     return communities
 
 # GET Communities by Manager
 @router.get("/manager/{manager_id}", response_model=List[CommunityResponse])
-def get_manager_communities(manager_id: int, db: Session = Depends(get_db)):
+def get_manager_communities(manager_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     communities = db.query(Community).filter(Community.manager_id == manager_id).all()
     return communities
 
 # GET Single Community
 @router.get("/{community_id}", response_model=CommunityResponse)
-def get_community(community_id: int, db: Session = Depends(get_db)):
+def get_community(community_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     community = db.query(Community).filter(Community.id == community_id).first()
     if not community:
         raise HTTPException(status_code=404, detail="Community not found")
@@ -39,7 +42,7 @@ def get_community(community_id: int, db: Session = Depends(get_db)):
 # UPDATE Community
 @router.put("/{community_id}", response_model=CommunityResponse)
 def update_community(
-    community_id: int, community_update: CommunityUpdate, db: Session = Depends(get_db)
+    community_id: int, community_update: CommunityUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     community = db.query(Community).filter(Community.id == community_id).first()
     if not community:
@@ -56,7 +59,7 @@ def update_community(
 
 
 @router.delete("/{community_id}")
-def delete_community(community_id: int, db: Session = Depends(get_db)):
+def delete_community(community_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     community = db.query(Community).filter(Community.id == community_id).first()
     if not community:
         raise HTTPException(status_code=404, detail="Community not found")

@@ -6,12 +6,13 @@ from ..models.appointment import Appointment, AppointmentStatus
 from ..models.user import User, UserRole
 from ..schemas.review import ReviewCreate, ReviewOut
 from sqlalchemy import func
+from .auth import get_current_user
 
 router = APIRouter(prefix="/reviews", tags=["reviews"])
 
 # CREATE REVIEW
 @router.post("/", response_model=ReviewOut)
-def create_review(review: ReviewCreate, db: Session = Depends(get_db)):
+def create_review(review: ReviewCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
 
     appointment = (
         db.query(Appointment).filter(Appointment.id == review.appointment_id).first()
@@ -63,6 +64,6 @@ def create_review(review: ReviewCreate, db: Session = Depends(get_db)):
 
 
 @router.get("/check/{appointment_id}")
-def check_review_exists(appointment_id: int, db: Session = Depends(get_db)):
+def check_review_exists(appointment_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     review = db.query(Review).filter(Review.appointment_id == appointment_id).first()
     return {"exists": review is not None}

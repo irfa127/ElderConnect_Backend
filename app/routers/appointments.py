@@ -11,12 +11,13 @@ from ..schemas.appointment import (
     AppointmentResponse,
 )
 from typing import List
+from .auth import get_current_user
 
 router = APIRouter(prefix="/appointments", tags=["Appointments"])
 
 # book-appointment.html patient_dashboard.html (Book button click)
 @router.post("/", response_model=AppointmentResponse)
-def create_appointment(appointment: AppointmentCreate, db: Session = Depends(get_db)):
+def create_appointment(appointment: AppointmentCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     try:
 
         existing = (
@@ -54,7 +55,7 @@ def create_appointment(appointment: AppointmentCreate, db: Session = Depends(get
 
 # nurse ku get apoinment
 @router.get("/")
-def get_appointments(db: Session = Depends(get_db)):
+def get_appointments(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     try:
         appointments = db.query(Appointment).all()
         results = []
@@ -84,7 +85,7 @@ def get_appointments(db: Session = Depends(get_db)):
 
 # My Appointments
 @router.get("/patient/{patient_id}")
-def get_patient_appointments(patient_id: int, db: Session = Depends(get_db)):
+def get_patient_appointments(patient_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     try:
         appointments = (
             db.query(Appointment).filter(Appointment.patient_id == patient_id).all()
@@ -129,7 +130,7 @@ def get_patient_appointments(patient_id: int, db: Session = Depends(get_db)):
 
 # Nurse Dashboard
 @router.get("/nurse/{nurse_id}")
-def get_nurse_appointments(nurse_id: int, db: Session = Depends(get_db)):
+def get_nurse_appointments(nurse_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     try:
         appointments = (
             db.query(Appointment).filter(Appointment.nurse_id == nurse_id).all()
@@ -173,7 +174,7 @@ def get_nurse_appointments(nurse_id: int, db: Session = Depends(get_db)):
 
 # Appointment Detail
 @router.get("/{appointment_id}", response_model=AppointmentResponse)
-def get_appointment(appointment_id: int, db: Session = Depends(get_db)):
+def get_appointment(appointment_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     appointment = db.query(Appointment).filter(Appointment.id == appointment_id).first()
     if not appointment:
         raise HTTPException(status_code=404, detail="Appointment not found")
@@ -185,6 +186,7 @@ def update_appointment(
     appointment_id: int,
     appointment_update: AppointmentUpdate,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     appointment = db.query(Appointment).filter(Appointment.id == appointment_id).first()
     if not appointment:
@@ -227,7 +229,7 @@ def update_appointment(
 
 # Cancel
 @router.delete("/{appointment_id}")
-def delete_appointment(appointment_id: int, db: Session = Depends(get_db)):
+def delete_appointment(appointment_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     appointment = db.query(Appointment).filter(Appointment.id == appointment_id).first()
     if not appointment:
         raise HTTPException(status_code=404, detail="Appointment not found")

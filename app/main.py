@@ -1,8 +1,21 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .database.database import Base,engine
+from fastapi.staticfiles import StaticFiles
+import os
 
 Base.metadata.create_all(bind=engine)
+
+project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+frontend_path = os.path.join(project_root, "frontend")
+
+
+if os.path.exists(frontend_path):
+   
+    print(f"Mounting frontend from: {frontend_path}")
+else:
+    print(f"Frontend directory not found at: {frontend_path}")
+
 
 
 
@@ -25,6 +38,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+if os.path.exists(frontend_path):
+    app.mount("/frontend", StaticFiles(directory=frontend_path, html=True), name="frontend")
 
 
 app.include_router(auth.router)
