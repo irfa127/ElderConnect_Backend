@@ -40,7 +40,7 @@ def signup(user: UserCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(new_user)
 
-    access_token = create_access_token(subject=new_user.email)
+    access_token = create_access_token(subject=new_user.id)
 
     return {"access_token": access_token, "token_type": "bearer", "user": new_user}
 
@@ -57,12 +57,11 @@ def login(user: UserLogin, db: Session = Depends(get_db)):
     
     # token create 
 
-    access_token = create_access_token(subject=db_user.email)
+    access_token = create_access_token(subject=db_user.id)
 
     return {"access_token": access_token, "token_type": "bearer", "user": db_user}
 
 # Server token verify pannum
-@router.get("/me", response_model=UserResponse)
 def get_current_user(
     token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)
 ):
@@ -70,14 +69,19 @@ def get_current_user(
         payload = jwt.decode(
             token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]
         )
-        email: str = payload.get("sub")
-        if email is None:
+        user_id: int = payload.get("sub")
+        if user_id is None:
             raise HTTPException(status_code=401, detail="Invalid token")
     except JWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-    user = db.query(User).filter(User.email == email).first()
+    user = db.query(User).filter(User.id == int(user_id)).first()
     if user is None:
         raise HTTPException(status_code=401, detail="User not found")
 
     return user
+
+
+@router.get("/me", response_model=UserResponse)
+def get_me(current_user: User = Depends(get_current_user)):
+    return current_user
