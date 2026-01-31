@@ -28,4 +28,5 @@ class Inquiry(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     
     community = relationship("Community", foreign_keys=[community_id])
+    patient = relationship("User", foreign_keys=[patient_id])
 

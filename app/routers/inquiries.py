@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from ..dependencies import get_db
 from ..models.inquiry import Inquiry, InquiryStatus as ModelInquiryStatus
-from ..schemas.inquiry import InquiryCreate, InquiryUpdate, InquiryResponse
+from ..schemas.inquiry import InquiryCreate, InquiryUpdate, InquiryResponse, InquiryResponseManager
 from typing import List
 from ..models.user import User
 from .auth import get_current_user
@@ -21,8 +21,8 @@ def create_inquiry(inquiry: InquiryCreate, db: Session = Depends(get_db), curren
 def get_inquiries(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     inquiries = db.query(Inquiry).all()
     return inquiries
-# GET ALL Inquiries
-@router.get("/community/{community_id}", response_model=List[InquiryResponse])
+# GET ALL Inquiries (Community View - Detailed)
+@router.get("/community/{community_id}", response_model=List[InquiryResponseManager])
 def get_community_inquiries(community_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     inquiries = db.query(Inquiry).filter(Inquiry.community_id == community_id).all()
     return inquiries
